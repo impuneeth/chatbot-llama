@@ -7,3 +7,5 @@ __pycache__
 /models
 
 secrets.toml
+.DS_Store
+.streamlit/secrets.toml
