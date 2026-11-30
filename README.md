@@ -1,71 +1,59 @@
-# **Chatbot with Llama 3.2**
+# Chatbot with Llama 3.2
 
-This project is a **conversational AI chatbot** built using **Streamlit** as the frontend framework and **Together AI's Llama 3.2** as the language model backend. The chatbot provides an interactive and user-friendly interface for answering questions and analyzing user-provided content.
+A Streamlit chat app backed by Llama 3.2 on [Together AI](https://together.ai/), with two modes:
 
-## **Features**
-- **Simple Chat Interface**: Engage with the chatbot to ask questions and get AI-powered responses.
-- **Document Analysis**: Upload a document and interact with its content using the chatbot.
-- **Real-time Conversations**: Powered by Llama 3.2, offering accurate and context-aware responses.
-- **Streamlit Integration**: A clean, minimalistic, and responsive UI built with Streamlit.
+- **Ask Anything:** a general chat with conversation history.
+- **Chat with your document:** upload a PDF or text file and ask questions about its content.
 
-## **Technologies Used**
-1. **Frontend**:  
-   - [Streamlit](https://streamlit.io/) for creating the interactive UI.  
+Built with Python, Streamlit, LangChain and Together AI.
 
-2. **Backend**:  
-   - [Together AI](https://together.ai/) for serving the **Llama 3.2** Large Language Model (LLM).  
+## How document chat works
 
-3. **Languages**:  
-   - Python for the application logic.
+1. The uploaded file is read (`pypdf` for PDFs) and split into overlapping chunks with LangChain's `RecursiveCharacterTextSplitter`.
+2. The chunks are passed to the model as context, with an instruction to answer only from that context.
+3. Chat history is kept in Streamlit session state, so follow-up questions work.
 
----
+## Run it locally
 
-## **Installation and Setup**
-### **1. Prerequisites**
-Ensure you have the following installed:  
-- Python 3.8+  
-- pip (Python package installer)  
+Needs Python 3.10 or newer and a free [Together AI](https://together.ai/) API key.
 
-### **2. Clone the Repository**
 ```bash
-git clone <repository-url>
-cd <repository-folder>
-```
-
-### **3. Install Dependencies**
-Install the required Python packages:
-```bash
+git clone https://github.com/impuneeth/chatbot-llama.git
+cd chatbot-llama
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### **4. Set Up Together AI API**
-- Obtain your API key from [Together AI](https://together.ai/).  
-- Add the API key to your project as an environment variable or directly in the code:
-  ```bash
-  export TOGETHERAI_API_KEY=your_api_key
-  ```
+Add your API key to `.streamlit/secrets.toml` (this file is git-ignored, so the key never gets committed):
 
-### **5. Run the Application**
-Start the Streamlit server:
+```toml
+api_key = "your-together-ai-key"
+```
+
+Start the app:
+
 ```bash
-streamlit run app.py
+streamlit run Home.py
 ```
 
-### **6. Access the Chatbot**
-Open your browser and navigate to:
+Then open http://localhost:8501.
+
+## Project structure
+
 ```
-http://localhost:5004
+Home.py               # landing page
+pages/Chat.py         # general chat
+pages/docChat.py      # chat with an uploaded document
+helpers/sidebar.py    # file upload and text extraction
+helpers/initialiseApp.py  # session state setup and reset
+.streamlit/config.toml    # theme and server settings
 ```
 
-## **Usage**
-1. **Chat Interface**:
-   - Start a conversation by typing a question or statement into the input box.
-   - Get intelligent responses from the Llama 3.2 LLM.
+## Possible next steps
 
-2. **Document Chat**:
-   - Upload a document to analyze its content interactively.
-   - Ask specific questions about the uploaded document.
+- Retrieve only the most relevant chunks with embeddings and a vector store, so large documents fit the model's context.
+- Add automated tests for text extraction and chunking.
 
-## **Acknowledgments**
-- **Streamlit** for making UI development simple and intuitive.  
-- **Together AI** for providing access to Llama 3.2, enabling robust conversational AI.  
+## Author
+
+Srinivas Punith V K · [LinkedIn](https://www.linkedin.com/in/iampuneeth)
